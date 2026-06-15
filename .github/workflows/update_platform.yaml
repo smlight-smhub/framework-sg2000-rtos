@@ -1,0 +1,38 @@
+name: update-platform-on-framework-tag
+on:
+  push:
+    tags:
+      - 'v*'
+jobs:
+  update-platform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout framework repository
+        uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
+      - name: Set version env
+        run: |
+          echo "FRAMEWORK_TAG=${{ github.ref_name }}" >> $GITHUB_ENV
+      - name: Clone platform repository
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: |
+          git clone https://{GITEA_TOKEN}@github.com/smlight-smhub/platform-sg2000.git platform-repo
+      - name: Update platform.json version pin
+        run: |
+          cd platform-repo
+          VERSION=${{ env.FRAMEWORK_TAG }}
+          sed -i "s|\(\"version\": \"git+https://github.com/smlight-smhub/framework-sg2000-rtos.git\)\"|\1#${VERSION}\"|" platform.json
+      - name: Commit and tag platform
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: |
+          cd platform-repo
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@example.com"
+          git add platform.json
+          git commit -m "chore: bump framework-sg2000-rtos to ${VERSION}"
+          git tag -a "${VERSION}" -m "Release ${VERSION} matching framework tag"
+          git push origin HEAD:main --force
+          git push origin "${VERSION}"

@@ -1,0 +1,15 @@
+{
+  "name": "framework-sg2000-rtos",
+  "version": "1.0.0",
+  "description": "SG2000 FreeRTOS SDK Framework",
+  "keywords": [
+    "framework",
+    "rtos",
+    "sg2000"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/smlight-smhub/framework-sg2000-rtos.git"
+  },
+  "type": "framework"
+}
