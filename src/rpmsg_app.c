@@ -92,6 +92,7 @@ static const struct virtio_dispatch dispatch = {
 };
 
 extern void esphome_rpmsg_rx_cb(const uint8_t *data, size_t len);
+extern void esphome_rpmsg_reset(void) __attribute__((weak));
 
 uint8_t g_mac_address[6] = {0x02, 0x11, 0x22, 0x33, 0x44, 0x55};
 bool g_mac_received = false;
@@ -107,7 +108,14 @@ void sg2000_set_mac(const uint8_t* mac) {
 }
 
 static int endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len, uint32_t src, void *priv) {
-    if (ept->dest_addr == RPMSG_ADDR_ANY) {
+    if (ept->dest_addr != RPMSG_ADDR_ANY && ept->dest_addr != src) {
+        uart_puts("RTOS Endpoint Port changed! Resetting connection...\r\n");
+        if (esphome_rpmsg_reset) {
+            esphome_rpmsg_reset();
+        }
+    }
+
+    if (ept->dest_addr != src) {
         ept->dest_addr = src;
         uart_puts("RTOS Endpoint Bound to Linux Address!\r\n");
     }
@@ -121,7 +129,7 @@ static int endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len, uint3
 extern void smhub_ipc_handle_rx(const uint8_t *payload, size_t len);
 
 static int rpc_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len, uint32_t src, void *priv) {
-    if (ept->dest_addr == RPMSG_ADDR_ANY) {
+    if (ept->dest_addr != src) {
         ept->dest_addr = src;
         uart_puts("RTOS RPC Endpoint Bound to Linux Address!\r\n");
     }
@@ -147,6 +155,7 @@ void esphome_rpmsg_tx(const uint8_t *data, size_t len) {
                     lept.dest_addr = RPMSG_ADDR_ANY;
                     return;
                 }
+                rpmsg_process_queue();
                 vTaskDelay(pdMS_TO_TICKS(1));
             }
             offset += chunk;
@@ -171,6 +180,7 @@ void rpc_rpmsg_tx(const uint8_t *data, size_t len) {
                     rpc_ept.dest_addr = RPMSG_ADDR_ANY;
                     break;
                 }
+                rpmsg_process_queue();
                 vTaskDelay(pdMS_TO_TICKS(1));
             }
         }
