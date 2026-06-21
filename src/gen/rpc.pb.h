@@ -28,7 +28,8 @@ typedef enum _smhub_hal_rpc_CommandType {
     smhub_hal_rpc_CommandType_API_FRAME_TX = 14,
     smhub_hal_rpc_CommandType_API_FRAME_RX = 15,
     smhub_hal_rpc_CommandType_GET_TIME_REQ = 16,
-    smhub_hal_rpc_CommandType_GET_TIME_RESP = 17
+    smhub_hal_rpc_CommandType_GET_TIME_RESP = 17,
+    smhub_hal_rpc_CommandType_API_RESET = 18
 } smhub_hal_rpc_CommandType;
 
 /* Struct definitions */
@@ -148,8 +149,8 @@ extern "C" {
 
 /* Helper constants for enums */
 #define _smhub_hal_rpc_CommandType_MIN smhub_hal_rpc_CommandType_GPIO_TOGGLE
-#define _smhub_hal_rpc_CommandType_MAX smhub_hal_rpc_CommandType_GET_TIME_RESP
-#define _smhub_hal_rpc_CommandType_ARRAYSIZE ((smhub_hal_rpc_CommandType)(smhub_hal_rpc_CommandType_GET_TIME_RESP+1))
+#define _smhub_hal_rpc_CommandType_MAX smhub_hal_rpc_CommandType_API_RESET
+#define _smhub_hal_rpc_CommandType_ARRAYSIZE ((smhub_hal_rpc_CommandType)(smhub_hal_rpc_CommandType_API_RESET+1))
 
 
 

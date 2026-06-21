@@ -21,6 +21,7 @@ enum CommandType {
   API_FRAME_RX = 15;
   GET_TIME_REQ = 16;
   GET_TIME_RESP = 17;
+  API_RESET = 18;
 }
 
 message GpioConfigReq {

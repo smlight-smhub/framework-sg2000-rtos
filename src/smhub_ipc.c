@@ -67,6 +67,13 @@ void smhub_ipc_handle_rx(const uint8_t *payload, size_t len) {
                     smhub_ipc_time_cb(cmd.time_resp.epoch_seconds);
                 }
                 break;
+            case smhub_hal_rpc_CommandType_API_RESET:
+                uart_puts("smhub_ipc_handle_rx: API_RESET received!\r\n");
+                extern void esphome_rpmsg_reset(void) __attribute__((weak));
+                if (esphome_rpmsg_reset) {
+                    esphome_rpmsg_reset();
+                }
+                break;
             // Additional routing here as we migrate more endpoints
             default:
                 break;

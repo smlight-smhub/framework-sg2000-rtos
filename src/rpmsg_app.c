@@ -188,6 +188,7 @@ void rpc_rpmsg_tx(const uint8_t *data, size_t len) {
     }
 }
 
+
 extern uint8_t connection_established;
 static void endpoint_unbind_cb(struct rpmsg_endpoint *ept) {
     uart_puts("RPMSG Unbound!\r\n");
