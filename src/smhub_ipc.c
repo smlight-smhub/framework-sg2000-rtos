@@ -67,11 +67,27 @@ void smhub_ipc_handle_rx(const uint8_t *payload, size_t len) {
                     smhub_ipc_time_cb(cmd.time_resp.epoch_seconds);
                 }
                 break;
-            case smhub_hal_rpc_CommandType_API_RESET:
-                uart_puts("smhub_ipc_handle_rx: API_RESET received!\r\n");
-                extern void esphome_rpmsg_reset(void) __attribute__((weak));
-                if (esphome_rpmsg_reset) {
-                    esphome_rpmsg_reset();
+            case smhub_hal_rpc_CommandType_SWITCH_CONTROL:
+                if (cmd.has_switch_req) {
+                    extern void smhub_rpc_control_switch(uint32_t key, bool state);
+                    smhub_rpc_control_switch(cmd.switch_req.key, cmd.switch_req.state);
+                }
+                break;
+            case smhub_hal_rpc_CommandType_LIGHT_CONTROL:
+                if (cmd.has_light_req) {
+                    extern void smhub_rpc_control_light(uint32_t key, bool state, float brightness, float r, float g, float b, const char* effect);
+                    smhub_rpc_control_light(cmd.light_req.key, cmd.light_req.state, 
+                                            cmd.light_req.has_brightness ? cmd.light_req.brightness : 1.0f,
+                                            cmd.light_req.has_rgb ? cmd.light_req.red : 1.0f,
+                                            cmd.light_req.has_rgb ? cmd.light_req.green : 1.0f,
+                                            cmd.light_req.has_rgb ? cmd.light_req.blue : 1.0f,
+                                            cmd.light_req.effect);
+                }
+                break;
+            case smhub_hal_rpc_CommandType_BUZZER_CONTROL:
+                if (cmd.has_buzzer_req) {
+                    extern void smhub_rpc_control_buzzer(const char* song);
+                    smhub_rpc_control_buzzer(cmd.buzzer_req.song);
                 }
                 break;
             // Additional routing here as we migrate more endpoints

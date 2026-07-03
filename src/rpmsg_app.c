@@ -153,6 +153,9 @@ void esphome_rpmsg_tx(const uint8_t *data, size_t len) {
                 if (xTaskGetTickCount() - start_tick > pdMS_TO_TICKS(100)) {
                     uart_puts("esphome_rpmsg_tx: send timeout, resetting dest_addr!\r\n");
                     lept.dest_addr = RPMSG_ADDR_ANY;
+                    if (esphome_rpmsg_reset) {
+                        esphome_rpmsg_reset();
+                    }
                     return;
                 }
                 rpmsg_process_queue();
