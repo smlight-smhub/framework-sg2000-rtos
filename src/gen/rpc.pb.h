@@ -29,7 +29,9 @@ typedef enum _smhub_hal_rpc_CommandType {
     smhub_hal_rpc_CommandType_API_FRAME_RX = 15,
     smhub_hal_rpc_CommandType_GET_TIME_REQ = 16,
     smhub_hal_rpc_CommandType_GET_TIME_RESP = 17,
-    smhub_hal_rpc_CommandType_API_RESET = 18
+    smhub_hal_rpc_CommandType_SWITCH_CONTROL = 18,
+    smhub_hal_rpc_CommandType_LIGHT_CONTROL = 19,
+    smhub_hal_rpc_CommandType_BUZZER_CONTROL = 20
 } smhub_hal_rpc_CommandType;
 
 /* Struct definitions */
@@ -100,6 +102,27 @@ typedef struct _smhub_hal_rpc_GetTimeResp {
     uint32_t microseconds;
 } smhub_hal_rpc_GetTimeResp;
 
+typedef struct _smhub_hal_rpc_SwitchRequest {
+    uint32_t key;
+    bool state;
+} smhub_hal_rpc_SwitchRequest;
+
+typedef struct _smhub_hal_rpc_LightRequest {
+    uint32_t key;
+    bool state;
+    bool has_brightness;
+    float brightness;
+    bool has_rgb;
+    float red;
+    float green;
+    float blue;
+    char effect[32];
+} smhub_hal_rpc_LightRequest;
+
+typedef struct _smhub_hal_rpc_BuzzerRequest {
+    char song[256];
+} smhub_hal_rpc_BuzzerRequest;
+
 typedef struct _smhub_hal_rpc_RpcCommand {
     smhub_hal_rpc_CommandType type;
     /* GPIO_TOGGLE payload */
@@ -140,6 +163,15 @@ typedef struct _smhub_hal_rpc_RpcCommand {
     smhub_hal_rpc_GetTimeReq time_req;
     bool has_time_resp;
     smhub_hal_rpc_GetTimeResp time_resp;
+    /* SWITCH_CONTROL payload */
+    bool has_switch_req;
+    smhub_hal_rpc_SwitchRequest switch_req;
+    /* LIGHT_CONTROL payload */
+    bool has_light_req;
+    smhub_hal_rpc_LightRequest light_req;
+    /* BUZZER_CONTROL payload */
+    bool has_buzzer_req;
+    smhub_hal_rpc_BuzzerRequest buzzer_req;
 } smhub_hal_rpc_RpcCommand;
 
 
@@ -149,8 +181,11 @@ extern "C" {
 
 /* Helper constants for enums */
 #define _smhub_hal_rpc_CommandType_MIN smhub_hal_rpc_CommandType_GPIO_TOGGLE
-#define _smhub_hal_rpc_CommandType_MAX smhub_hal_rpc_CommandType_API_RESET
-#define _smhub_hal_rpc_CommandType_ARRAYSIZE ((smhub_hal_rpc_CommandType)(smhub_hal_rpc_CommandType_API_RESET+1))
+#define _smhub_hal_rpc_CommandType_MAX smhub_hal_rpc_CommandType_BUZZER_CONTROL
+#define _smhub_hal_rpc_CommandType_ARRAYSIZE ((smhub_hal_rpc_CommandType)(smhub_hal_rpc_CommandType_BUZZER_CONTROL+1))
+
+
+
 
 
 
@@ -182,7 +217,10 @@ extern "C" {
 #define smhub_hal_rpc_ApiFrame_init_default      {{0, {0}}}
 #define smhub_hal_rpc_GetTimeReq_init_default    {0}
 #define smhub_hal_rpc_GetTimeResp_init_default   {0, 0}
-#define smhub_hal_rpc_RpcCommand_init_default    {_smhub_hal_rpc_CommandType_MIN, "", 0, 0, "", false, smhub_hal_rpc_GpioConfigReq_init_default, false, smhub_hal_rpc_GpioEdgeEvent_init_default, false, smhub_hal_rpc_GetEntropyReq_init_default, false, smhub_hal_rpc_GetEntropyResp_init_default, false, smhub_hal_rpc_TimeSync_init_default, false, smhub_hal_rpc_MacAddressResp_init_default, false, smhub_hal_rpc_PrefSaveReq_init_default, false, smhub_hal_rpc_PrefLoadReq_init_default, false, smhub_hal_rpc_PrefLoadResp_init_default, false, smhub_hal_rpc_ApiConfigSync_init_default, false, smhub_hal_rpc_ApiFrame_init_default, false, smhub_hal_rpc_GetTimeReq_init_default, false, smhub_hal_rpc_GetTimeResp_init_default}
+#define smhub_hal_rpc_SwitchRequest_init_default {0, 0}
+#define smhub_hal_rpc_LightRequest_init_default  {0, 0, 0, 0, 0, 0, 0, 0, ""}
+#define smhub_hal_rpc_BuzzerRequest_init_default {""}
+#define smhub_hal_rpc_RpcCommand_init_default    {_smhub_hal_rpc_CommandType_MIN, "", 0, 0, "", false, smhub_hal_rpc_GpioConfigReq_init_default, false, smhub_hal_rpc_GpioEdgeEvent_init_default, false, smhub_hal_rpc_GetEntropyReq_init_default, false, smhub_hal_rpc_GetEntropyResp_init_default, false, smhub_hal_rpc_TimeSync_init_default, false, smhub_hal_rpc_MacAddressResp_init_default, false, smhub_hal_rpc_PrefSaveReq_init_default, false, smhub_hal_rpc_PrefLoadReq_init_default, false, smhub_hal_rpc_PrefLoadResp_init_default, false, smhub_hal_rpc_ApiConfigSync_init_default, false, smhub_hal_rpc_ApiFrame_init_default, false, smhub_hal_rpc_GetTimeReq_init_default, false, smhub_hal_rpc_GetTimeResp_init_default, false, smhub_hal_rpc_SwitchRequest_init_default, false, smhub_hal_rpc_LightRequest_init_default, false, smhub_hal_rpc_BuzzerRequest_init_default}
 #define smhub_hal_rpc_GpioConfigReq_init_zero    {"", 0, 0, 0}
 #define smhub_hal_rpc_GpioEdgeEvent_init_zero    {"", 0}
 #define smhub_hal_rpc_GetEntropyReq_init_zero    {0}
@@ -196,7 +234,10 @@ extern "C" {
 #define smhub_hal_rpc_ApiFrame_init_zero         {{0, {0}}}
 #define smhub_hal_rpc_GetTimeReq_init_zero       {0}
 #define smhub_hal_rpc_GetTimeResp_init_zero      {0, 0}
-#define smhub_hal_rpc_RpcCommand_init_zero       {_smhub_hal_rpc_CommandType_MIN, "", 0, 0, "", false, smhub_hal_rpc_GpioConfigReq_init_zero, false, smhub_hal_rpc_GpioEdgeEvent_init_zero, false, smhub_hal_rpc_GetEntropyReq_init_zero, false, smhub_hal_rpc_GetEntropyResp_init_zero, false, smhub_hal_rpc_TimeSync_init_zero, false, smhub_hal_rpc_MacAddressResp_init_zero, false, smhub_hal_rpc_PrefSaveReq_init_zero, false, smhub_hal_rpc_PrefLoadReq_init_zero, false, smhub_hal_rpc_PrefLoadResp_init_zero, false, smhub_hal_rpc_ApiConfigSync_init_zero, false, smhub_hal_rpc_ApiFrame_init_zero, false, smhub_hal_rpc_GetTimeReq_init_zero, false, smhub_hal_rpc_GetTimeResp_init_zero}
+#define smhub_hal_rpc_SwitchRequest_init_zero    {0, 0}
+#define smhub_hal_rpc_LightRequest_init_zero     {0, 0, 0, 0, 0, 0, 0, 0, ""}
+#define smhub_hal_rpc_BuzzerRequest_init_zero    {""}
+#define smhub_hal_rpc_RpcCommand_init_zero       {_smhub_hal_rpc_CommandType_MIN, "", 0, 0, "", false, smhub_hal_rpc_GpioConfigReq_init_zero, false, smhub_hal_rpc_GpioEdgeEvent_init_zero, false, smhub_hal_rpc_GetEntropyReq_init_zero, false, smhub_hal_rpc_GetEntropyResp_init_zero, false, smhub_hal_rpc_TimeSync_init_zero, false, smhub_hal_rpc_MacAddressResp_init_zero, false, smhub_hal_rpc_PrefSaveReq_init_zero, false, smhub_hal_rpc_PrefLoadReq_init_zero, false, smhub_hal_rpc_PrefLoadResp_init_zero, false, smhub_hal_rpc_ApiConfigSync_init_zero, false, smhub_hal_rpc_ApiFrame_init_zero, false, smhub_hal_rpc_GetTimeReq_init_zero, false, smhub_hal_rpc_GetTimeResp_init_zero, false, smhub_hal_rpc_SwitchRequest_init_zero, false, smhub_hal_rpc_LightRequest_init_zero, false, smhub_hal_rpc_BuzzerRequest_init_zero}
 
 /* Field tags (for use in manual encoding/decoding) */
 #define smhub_hal_rpc_GpioConfigReq_pin_name_tag 1
@@ -220,6 +261,18 @@ extern "C" {
 #define smhub_hal_rpc_ApiFrame_frame_data_tag    1
 #define smhub_hal_rpc_GetTimeResp_epoch_seconds_tag 1
 #define smhub_hal_rpc_GetTimeResp_microseconds_tag 2
+#define smhub_hal_rpc_SwitchRequest_key_tag      1
+#define smhub_hal_rpc_SwitchRequest_state_tag    2
+#define smhub_hal_rpc_LightRequest_key_tag       1
+#define smhub_hal_rpc_LightRequest_state_tag     2
+#define smhub_hal_rpc_LightRequest_has_brightness_tag 3
+#define smhub_hal_rpc_LightRequest_brightness_tag 4
+#define smhub_hal_rpc_LightRequest_has_rgb_tag   5
+#define smhub_hal_rpc_LightRequest_red_tag       6
+#define smhub_hal_rpc_LightRequest_green_tag     7
+#define smhub_hal_rpc_LightRequest_blue_tag      8
+#define smhub_hal_rpc_LightRequest_effect_tag    9
+#define smhub_hal_rpc_BuzzerRequest_song_tag     1
 #define smhub_hal_rpc_RpcCommand_type_tag        1
 #define smhub_hal_rpc_RpcCommand_pin_name_tag    2
 #define smhub_hal_rpc_RpcCommand_state_tag       3
@@ -238,6 +291,9 @@ extern "C" {
 #define smhub_hal_rpc_RpcCommand_api_frame_tag   16
 #define smhub_hal_rpc_RpcCommand_time_req_tag    17
 #define smhub_hal_rpc_RpcCommand_time_resp_tag   18
+#define smhub_hal_rpc_RpcCommand_switch_req_tag  19
+#define smhub_hal_rpc_RpcCommand_light_req_tag   20
+#define smhub_hal_rpc_RpcCommand_buzzer_req_tag  21
 
 /* Struct field encoding specification for nanopb */
 #define smhub_hal_rpc_GpioConfigReq_FIELDLIST(X, a) \
@@ -314,6 +370,30 @@ X(a, STATIC,   SINGULAR, UINT32,   microseconds,      2)
 #define smhub_hal_rpc_GetTimeResp_CALLBACK NULL
 #define smhub_hal_rpc_GetTimeResp_DEFAULT NULL
 
+#define smhub_hal_rpc_SwitchRequest_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT32,   key,               1) \
+X(a, STATIC,   SINGULAR, BOOL,     state,             2)
+#define smhub_hal_rpc_SwitchRequest_CALLBACK NULL
+#define smhub_hal_rpc_SwitchRequest_DEFAULT NULL
+
+#define smhub_hal_rpc_LightRequest_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT32,   key,               1) \
+X(a, STATIC,   SINGULAR, BOOL,     state,             2) \
+X(a, STATIC,   SINGULAR, BOOL,     has_brightness,    3) \
+X(a, STATIC,   SINGULAR, FLOAT,    brightness,        4) \
+X(a, STATIC,   SINGULAR, BOOL,     has_rgb,           5) \
+X(a, STATIC,   SINGULAR, FLOAT,    red,               6) \
+X(a, STATIC,   SINGULAR, FLOAT,    green,             7) \
+X(a, STATIC,   SINGULAR, FLOAT,    blue,              8) \
+X(a, STATIC,   SINGULAR, STRING,   effect,            9)
+#define smhub_hal_rpc_LightRequest_CALLBACK NULL
+#define smhub_hal_rpc_LightRequest_DEFAULT NULL
+
+#define smhub_hal_rpc_BuzzerRequest_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, STRING,   song,              1)
+#define smhub_hal_rpc_BuzzerRequest_CALLBACK NULL
+#define smhub_hal_rpc_BuzzerRequest_DEFAULT NULL
+
 #define smhub_hal_rpc_RpcCommand_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UENUM,    type,              1) \
 X(a, STATIC,   SINGULAR, STRING,   pin_name,          2) \
@@ -332,7 +412,10 @@ X(a, STATIC,   OPTIONAL, MESSAGE,  pref_load_resp,   14) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  api_config,       15) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  api_frame,        16) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  time_req,         17) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  time_resp,        18)
+X(a, STATIC,   OPTIONAL, MESSAGE,  time_resp,        18) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  switch_req,       19) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  light_req,        20) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  buzzer_req,       21)
 #define smhub_hal_rpc_RpcCommand_CALLBACK NULL
 #define smhub_hal_rpc_RpcCommand_DEFAULT NULL
 #define smhub_hal_rpc_RpcCommand_gpio_config_MSGTYPE smhub_hal_rpc_GpioConfigReq
@@ -348,6 +431,9 @@ X(a, STATIC,   OPTIONAL, MESSAGE,  time_resp,        18)
 #define smhub_hal_rpc_RpcCommand_api_frame_MSGTYPE smhub_hal_rpc_ApiFrame
 #define smhub_hal_rpc_RpcCommand_time_req_MSGTYPE smhub_hal_rpc_GetTimeReq
 #define smhub_hal_rpc_RpcCommand_time_resp_MSGTYPE smhub_hal_rpc_GetTimeResp
+#define smhub_hal_rpc_RpcCommand_switch_req_MSGTYPE smhub_hal_rpc_SwitchRequest
+#define smhub_hal_rpc_RpcCommand_light_req_MSGTYPE smhub_hal_rpc_LightRequest
+#define smhub_hal_rpc_RpcCommand_buzzer_req_MSGTYPE smhub_hal_rpc_BuzzerRequest
 
 extern const pb_msgdesc_t smhub_hal_rpc_GpioConfigReq_msg;
 extern const pb_msgdesc_t smhub_hal_rpc_GpioEdgeEvent_msg;
@@ -362,6 +448,9 @@ extern const pb_msgdesc_t smhub_hal_rpc_ApiConfigSync_msg;
 extern const pb_msgdesc_t smhub_hal_rpc_ApiFrame_msg;
 extern const pb_msgdesc_t smhub_hal_rpc_GetTimeReq_msg;
 extern const pb_msgdesc_t smhub_hal_rpc_GetTimeResp_msg;
+extern const pb_msgdesc_t smhub_hal_rpc_SwitchRequest_msg;
+extern const pb_msgdesc_t smhub_hal_rpc_LightRequest_msg;
+extern const pb_msgdesc_t smhub_hal_rpc_BuzzerRequest_msg;
 extern const pb_msgdesc_t smhub_hal_rpc_RpcCommand_msg;
 
 /* Defines for backwards compatibility with code written before nanopb-0.4.0 */
@@ -378,6 +467,9 @@ extern const pb_msgdesc_t smhub_hal_rpc_RpcCommand_msg;
 #define smhub_hal_rpc_ApiFrame_fields &smhub_hal_rpc_ApiFrame_msg
 #define smhub_hal_rpc_GetTimeReq_fields &smhub_hal_rpc_GetTimeReq_msg
 #define smhub_hal_rpc_GetTimeResp_fields &smhub_hal_rpc_GetTimeResp_msg
+#define smhub_hal_rpc_SwitchRequest_fields &smhub_hal_rpc_SwitchRequest_msg
+#define smhub_hal_rpc_LightRequest_fields &smhub_hal_rpc_LightRequest_msg
+#define smhub_hal_rpc_BuzzerRequest_fields &smhub_hal_rpc_BuzzerRequest_msg
 #define smhub_hal_rpc_RpcCommand_fields &smhub_hal_rpc_RpcCommand_msg
 
 /* Maximum encoded size of messages (where known) */
@@ -385,16 +477,19 @@ extern const pb_msgdesc_t smhub_hal_rpc_RpcCommand_msg;
 /* smhub_hal_rpc_RpcCommand_size depends on runtime parameters */
 #define SMHUB_HAL_RPC_RPC_PB_H_MAX_SIZE          smhub_hal_rpc_PrefSaveReq_size
 #define smhub_hal_rpc_ApiFrame_size              515
+#define smhub_hal_rpc_BuzzerRequest_size         258
 #define smhub_hal_rpc_GetEntropyReq_size         11
 #define smhub_hal_rpc_GetEntropyResp_size        259
 #define smhub_hal_rpc_GetTimeReq_size            0
 #define smhub_hal_rpc_GetTimeResp_size           17
 #define smhub_hal_rpc_GpioConfigReq_size         66
 #define smhub_hal_rpc_GpioEdgeEvent_size         35
+#define smhub_hal_rpc_LightRequest_size          65
 #define smhub_hal_rpc_MacAddressResp_size        8
 #define smhub_hal_rpc_PrefLoadReq_size           6
 #define smhub_hal_rpc_PrefLoadResp_size          4105
 #define smhub_hal_rpc_PrefSaveReq_size           4105
+#define smhub_hal_rpc_SwitchRequest_size         8
 #define smhub_hal_rpc_TimeSync_size              6
 
 #ifdef __cplusplus

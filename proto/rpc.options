@@ -8,3 +8,5 @@ smhub.hal.rpc.PrefSaveReq.data max_size:4096
 smhub.hal.rpc.PrefLoadResp.data max_size:4096
 smhub.hal.rpc.ApiConfigSync.noise_psk max_size:32
 smhub.hal.rpc.ApiFrame.frame_data max_size:512
+smhub.hal.rpc.LightRequest.effect max_size:32
+smhub.hal.rpc.BuzzerRequest.song max_size:256

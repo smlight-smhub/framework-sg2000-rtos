@@ -45,6 +45,15 @@ PB_BIND(smhub_hal_rpc_GetTimeReq, smhub_hal_rpc_GetTimeReq, AUTO)
 PB_BIND(smhub_hal_rpc_GetTimeResp, smhub_hal_rpc_GetTimeResp, AUTO)
 
 
+PB_BIND(smhub_hal_rpc_SwitchRequest, smhub_hal_rpc_SwitchRequest, AUTO)
+
+
+PB_BIND(smhub_hal_rpc_LightRequest, smhub_hal_rpc_LightRequest, AUTO)
+
+
+PB_BIND(smhub_hal_rpc_BuzzerRequest, smhub_hal_rpc_BuzzerRequest, 2)
+
+
 PB_BIND(smhub_hal_rpc_RpcCommand, smhub_hal_rpc_RpcCommand, 4)
 
 
